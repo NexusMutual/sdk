@@ -326,10 +326,12 @@ Example error response:
 {
   "result": undefined,
   "error": {
-    "message": "[{\"code\":\"too_small\",\"minimum\":1,\"type\":\"array\",\"inclusive\":true,\"exact\":false,\"message\":\"At least one transaction hash is required\",\"path\":[\"incidentTransactionHashes\"]}]"
+    "message": "[{\"origin\":\"array\",\"code\":\"too_small\",\"minimum\":1,\"inclusive\":true,\"path\":[\"incidentTransactionHashes\"],\"message\":\"At least one transaction hash is required\"}]"
   }
 }
 ```
+
+The same issues are available as an array on the thrown `ZodError` via `error.issues` (Zod 4 removed `error.errors`).
 
 Each Zod error object in the array includes:
 

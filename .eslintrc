@@ -42,7 +42,8 @@
     "import/no-unresolved": "error", // replaces the above n/no-missing-import
     "no-use-before-define": "off",
     "@typescript-eslint/no-use-before-define": "off",
-    "@typescript-eslint/no-var-requires": "off", // should be enabled once we migrated all js to ts files
+    "@typescript-eslint/no-require-imports": "off", // should be enabled once we migrated all js to ts files
+    "@typescript-eslint/no-unused-vars": ["error", { "caughtErrors": "none" }], // keep the v7 default for catch bindings
     "prettier/prettier": "error", // Ensure Prettier discrepancies are treated as errors
     "import/order": [
       1,

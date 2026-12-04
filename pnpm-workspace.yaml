@@ -1,2 +1,7 @@
 minimumReleaseAge: 1440
 strictDepBuilds: false
+overrides:
+  # ethers v5 pins ws 8.18.0 exactly (GHSA advisories fixed in >=8.23.0)
+  '@ethersproject/providers>ws': ^8.23.0
+allowBuilds:
+  esbuild: false

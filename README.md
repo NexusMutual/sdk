@@ -9,6 +9,7 @@ npm install @nexusmutual/sdk
 ## Requirements
 
 - Node.js 22 or newer
+- TypeScript 5.5 or newer, if you use TypeScript
 
 ## Usage
 
@@ -331,7 +332,7 @@ Example error response:
 }
 ```
 
-The same issues are available as an array on the thrown `ZodError` via `error.issues` (Zod 4 removed `error.errors`).
+The same issues are available as an array on the thrown `ZodError` via `error.issues` (Zod 4 removed `error.errors`). If you are upgrading from v3, see [Migrating from v3 to v4](#migrating-from-v3-to-v4).
 
 Each Zod error object in the array includes:
 
@@ -341,3 +342,69 @@ Each Zod error object in the array includes:
 - Additional context-specific fields
 
 For more information about Zod error handling and validation, see the [Zod Error Handling documentation](https://zod.dev/?id=error-handling).
+
+## Migrating from v3 to v4
+
+v4 upgrades [Zod](https://zod.dev), the library the SDK uses to validate IPFS content, from v3 to v4. The SDK's classes, methods, parameters and return values are unchanged, and so are the exported content types (`ClaimProof`, `StakingPoolDetails`, `CoverMetadataRef` and the rest).
+
+You only need to change your code if:
+
+- you read the error thrown when IPFS content fails validation (see [Handling validation errors](#handling-validation-errors))
+- you upload `coverMetadataRef` or `claimProof` content that the stricter rules now reject (see [Stricter validation](#stricter-validation))
+- you compile with a TypeScript version older than 5.5 (see [TypeScript version](#typescript-version))
+
+The SDK installs Zod itself. You only need Zod 4 in your own project if you import `ZodError` or call Zod's error helpers.
+
+### Handling validation errors
+
+`validateIPFSContent` and `uploadIPFSContent` throw a `ZodError` when content fails validation. The error now comes from Zod 4, which changes its shape:
+
+| v3                                             | v4                                                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `error.errors`                                 | `error.issues`                                                                        |
+| `error.formErrors`                             | `z.flattenError(error)`                                                               |
+| `error.format()`, `error.flatten()`            | Still work but are deprecated. Use `z.treeifyError(error)` or `z.flattenError(error)` |
+| Issue field `type`, for example on `too_small` | Renamed to `origin`                                                                   |
+| Issue field `exact`                            | No longer set by the SDK's schemas                                                    |
+
+`error.message` is still the list of issues as a JSON string, so it changes in the same way. Read `error.issues` instead of parsing the message.
+
+```typescript
+import { ZodError } from 'zod'; // Zod 4, or 'zod/v4' if your project uses Zod 3.25 or newer
+import { Ipfs, ContentType } from '@nexusmutual/sdk';
+
+const ipfs = new Ipfs();
+
+try {
+  await ipfs.uploadIPFSContent([ContentType.claimProof, claimProof]);
+} catch (error) {
+  if (error instanceof ZodError) {
+    // v3: error.errors
+    for (const issue of error.issues) {
+      console.error(`${issue.path.join('.')}: ${issue.message}`);
+    }
+  }
+}
+```
+
+`error instanceof ZodError` is `false` when `ZodError` is imported from Zod 3. If your project still uses Zod 3, either upgrade it to Zod 4 or import `ZodError` from `zod/v4`, which Zod 3.25 and newer include.
+
+Zod's default error messages have also changed. The SDK's own messages, such as `At least one transaction hash is required`, are unchanged. If you display or match on the default messages, update them. For example:
+
+| Input                                      | v3 message                              | v4 message                                           |
+| ------------------------------------------ | --------------------------------------- | ---------------------------------------------------- |
+| `claimProof` without `coverId`             | `Required`                              | `Invalid input: expected number, received undefined` |
+| `claimProof` with `coverId: '1'`           | `Expected number, received string`      | `Invalid input: expected number, received string`    |
+| `claimProof` with `coverId: 0`             | `Number must be greater than 0`         | `Too small: expected number to be >0`                |
+| `stakingPoolDetails` with `version: '2.0'` | `Invalid literal value, expected "1.0"` | `Invalid input: expected "1.0"`                      |
+
+### Stricter validation
+
+Some content that passed validation in v3 is now rejected:
+
+- **`coverMetadataRef`:** `coverMetadata` must be a valid UUID as defined by [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562). v3 accepted any string in the `8-4-4-4-12` hex format, so a value such as `123e4567-e89b-12d3-c456-426614174000`, which has invalid variant bits, passed before and fails now. Cover metadata IDs created by the Nexus Mutual API and IDs from `crypto.randomUUID()` already pass.
+- **`claimProof`:** `coverId` must be no larger than `Number.MAX_SAFE_INTEGER` (9007199254740991).
+
+### TypeScript version
+
+The SDK's type declarations now use Zod 4's types, which are tested against TypeScript 5.5 and later. If your project uses an older version of TypeScript, upgrade it. JavaScript projects are not affected.

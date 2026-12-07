@@ -1,4 +1,4 @@
-import { parseEther } from 'ethers/lib/utils';
+import { parseEther } from 'ethers';
 import fetchMock from 'jest-fetch-mock';
 
 import {

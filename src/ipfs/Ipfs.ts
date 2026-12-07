@@ -1,4 +1,4 @@
-import { ethers } from 'ethers';
+import { decodeBase58, encodeBase58, hexlify, isHexString, toBeArray } from 'ethers';
 import isIPFS from 'is-ipfs';
 
 import {
@@ -123,7 +123,7 @@ export class Ipfs extends NexusSDKBase {
       throw new Error('Invalid IPFS hash');
     }
 
-    const bytes = ethers.utils.hexlify(ethers.utils.base58.decode(ipfsCid).slice(2));
+    const bytes = hexlify(toBeArray(decodeBase58(ipfsCid)).slice(2));
     return bytes;
   }
 
@@ -133,11 +133,11 @@ export class Ipfs extends NexusSDKBase {
    * @returns IPFS CID
    */
   public getIPFSCidFromHexBytes(bytes: string): string {
-    if (!ethers.utils.isHexString(bytes) || ethers.utils.hexDataLength(bytes) !== 32) {
+    if (!isHexString(bytes, 32)) {
       throw new Error('Input must be a 32-byte hex string');
     }
 
-    const ipfsCid = ethers.utils.base58.encode(ethers.utils.arrayify('0x1220' + bytes.slice(2)));
+    const ipfsCid = encodeBase58('0x1220' + bytes.slice(2));
 
     if (!this.validateIPFSCid(ipfsCid)) {
       throw new Error('Converted value is not a valid IPFS CID');

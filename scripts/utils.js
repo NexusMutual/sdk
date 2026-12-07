@@ -84,9 +84,9 @@ const parseFilePath = filePath => {
  *
  * @param {Array<{ fromBlock: number, toBlock: number }>} items - Items to process.
  * @param {number} concurrency - Max number of concurrent tasks.
- * @param {function} fn - Async function (item) => Promise<ethers.EventLog[]>
+ * @param {function} fn - Async function (item) => Promise<Array<ethers.EventLog | ethers.Log>>
  * @param {number} [retries=2] - Number of retries per batch on failure.
- * @returns {Promise<ethers.EventLog[][]>} Results per batch.
+ * @returns {Promise<Array<Array<ethers.EventLog | ethers.Log>>>} Results per batch.
  */
 const runWithConcurrency = async (items, concurrency, fn, retries = 2) => {
   const results = [];
@@ -137,7 +137,7 @@ const runWithConcurrency = async (items, concurrency, fn, retries = 2) => {
  * @param {number} [batchSize=5000] - The number of blocks to query per batch (smaller = less timeout risk).
  * @param {number} [concurrency=5] - Max concurrent batch requests (avoids overwhelming the RPC).
  * @param {number} [retries=2] - Retries per batch with exponential backoff on failure.
- * @returns {Promise<ethers.EventLog[]>} A promise that resolves to an array of events.
+ * @returns {Promise<Array<ethers.EventLog | ethers.Log>>} A promise that resolves to an array of events.
  */
 const fetchEventsInBatches = async (
   contract,

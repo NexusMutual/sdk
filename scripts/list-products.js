@@ -7,7 +7,7 @@ if (!process.env.PROVIDER_URL) {
   throw new Error('PROVIDER_URL is required');
 }
 
-const provider = new ethers.providers.JsonRpcProvider(process.env.PROVIDER_URL);
+const provider = new ethers.JsonRpcProvider(process.env.PROVIDER_URL);
 
 /**
  * Asynchronously lists products with optional argument to list only the last N products
@@ -26,7 +26,7 @@ const listProducts = async () => {
   console.log('Fetching products...');
 
   const coverProducts = new ethers.Contract(address, abi, provider);
-  const productsCount = await coverProducts.getProductCount();
+  const productsCount = Number(await coverProducts.getProductCount());
 
   let productIds;
   if (count) {

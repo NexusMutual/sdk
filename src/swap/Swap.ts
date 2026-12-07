@@ -1,5 +1,3 @@
-import { BigNumber } from 'ethers';
-
 import { Reserves } from './reserves.type';
 
 /**
@@ -69,10 +67,6 @@ export class Swap {
    * @returns Amount of ETH in
    */
   public calculateEthForExactNxm(nxmOut: bigint, reserves: Reserves): bigint {
-    if (BigNumber.isBigNumber(nxmOut)) {
-      throw new Error('Cannot mix BigInt and other types, use explicit conversions');
-    }
-
     if (nxmOut <= 0n) {
       throw new Error('NXM out value must be greater than 0');
     }

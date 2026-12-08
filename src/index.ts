@@ -11,7 +11,22 @@ import * as quote from './quote';
 import * as swap from './swap';
 import * as types from './types';
 
-const nexusSdk = {
+// Explicit annotation: letting TS infer this spread inlines every ABI type into the
+// emitted .d.ts, which exceeds the compiler's serialization limit (TS7056) on TS >= 5.5
+type NexusSdkDefaultExport = typeof deployments &
+  typeof swap &
+  typeof types &
+  typeof quote &
+  typeof ipfs &
+  typeof productApi &
+  typeof constants &
+  typeof cover &
+  typeof auth & {
+    NexusSDK: typeof NexusSDK;
+    ApiError: typeof ApiError;
+  };
+
+const nexusSdk: NexusSdkDefaultExport = {
   ...deployments,
   ...swap,
   ...types,

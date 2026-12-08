@@ -28,7 +28,7 @@ export const claimProofSchema = z.discriminatedUnion('version', [
       .min(1, 'At least one transaction hash is required')
       .optional(),
     incidentEvidenceLinks: z
-      .array(z.string().url().min(1, 'Evidence link cannot be an empty string'))
+      .array(z.url().min(1, 'Evidence link cannot be an empty string'))
       .min(1, 'At least one evidence link is required')
       .optional(),
     attachedFilesHashes: z
@@ -62,7 +62,9 @@ export const claimProofSchema = z.discriminatedUnion('version', [
  */
 export const assessmentCriteriaAnswersSchema = z.object({
   version: z.literal(VERSION_1_0),
-  answers: z.record(z.string()).refine(obj => Object.keys(obj).length > 0, 'Answers object cannot be empty'),
+  answers: z
+    .record(z.string(), z.string())
+    .refine(obj => Object.keys(obj).length > 0, 'Answers object cannot be empty'),
 });
 
 export const assessmentReasonSchema = z.object({
@@ -92,5 +94,5 @@ export const productAnnexSchema = z.object({
 
 export const coverMetadataRefSchema = z.object({
   version: z.literal(VERSION_1_0),
-  coverMetadata: z.string().uuid(),
+  coverMetadata: z.uuid(),
 });

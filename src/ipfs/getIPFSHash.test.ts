@@ -1,4 +1,4 @@
-import { ethers } from 'ethers';
+import { dataLength, isHexString } from 'ethers';
 
 import { Ipfs } from './Ipfs';
 
@@ -12,8 +12,9 @@ describe('get32BytesIPFSHash & getIPFSCidFromHexBytes', () => {
     const hexBytes = ipfsApi.get32BytesIPFSHash(ipfsCid);
     const convertedCid = ipfsApi.getIPFSCidFromHexBytes(hexBytes);
 
-    expect(ethers.utils.isHexString(hexBytes)).toBe(true);
-    expect(ethers.utils.hexDataLength(hexBytes)).toBe(32);
+    expect(isHexString(hexBytes)).toBe(true);
+    expect(dataLength(hexBytes)).toBe(32);
+    expect(hexBytes).toBe('0x9d6c2be50f706953479ab9df2ce3edca90b68053c00b3004b7f0accbe1e8eedf');
     expect(convertedCid).toBe(ipfsCid);
   });
 

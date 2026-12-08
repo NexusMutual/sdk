@@ -4,6 +4,7 @@ import {
   StakingPoolDetails,
   ClaimProof,
   AssessmentCriteriaAnswers,
+  CoverMetadataRef,
   GovernanceProposal,
   GovernanceCategory,
 } from '../types/ipfs';
@@ -91,6 +92,11 @@ describe('validateIPFSContent', () => {
       expect(() => ipfsApi.validateIPFSContent(ContentType.claimProof, invalidContent)).toThrow();
     });
 
+    it('should reject coverId above the safe integer range', () => {
+      const invalidContent: ClaimProof = { ...validContent, coverId: Number.MAX_SAFE_INTEGER + 1 };
+      expect(() => ipfsApi.validateIPFSContent(ContentType.claimProof, invalidContent)).toThrow();
+    });
+
     it('should reject invalid ethereum address', () => {
       const invalidContent: ClaimProof = { ...validContent, affectedAddresses: ['0xinvalid'] };
       expect(() => ipfsApi.validateIPFSContent(ContentType.claimProof, invalidContent)).toThrow();
@@ -136,6 +142,38 @@ describe('validateIPFSContent', () => {
     it('should reject invalid answers format', () => {
       const invalidAnswers = { version: '1.0', answers: 'not-an-object' } as unknown as AssessmentCriteriaAnswers;
       expect(() => ipfsApi.validateIPFSContent(ContentType.assessmentCriteriaAnswers, invalidAnswers)).toThrow();
+    });
+
+    it('should reject empty answers', () => {
+      const invalidAnswers: AssessmentCriteriaAnswers = { version: '1.0', answers: {} };
+      expect(() => ipfsApi.validateIPFSContent(ContentType.assessmentCriteriaAnswers, invalidAnswers)).toThrow(
+        'Answers object cannot be empty',
+      );
+    });
+
+    it('should reject non-string answer values', () => {
+      const invalidAnswers = { version: '1.0', answers: { question1: 1 } } as unknown as AssessmentCriteriaAnswers;
+      expect(() => ipfsApi.validateIPFSContent(ContentType.assessmentCriteriaAnswers, invalidAnswers)).toThrow();
+    });
+  });
+
+  describe('coverMetadataRef', () => {
+    it('should validate an RFC 9562 UUID', () => {
+      const validContent: CoverMetadataRef = { version: '1.0', coverMetadata: '0b5f6a3e-2c4d-4e8f-9a1b-3c5d7e9f1a2b' };
+      expect(() => ipfsApi.validateIPFSContent(ContentType.coverMetadataRef, validContent)).not.toThrow();
+    });
+
+    it('should reject a GUID with non-RFC version and variant nibbles', () => {
+      const invalidContent: CoverMetadataRef = {
+        version: '1.0',
+        coverMetadata: '12345678-1234-1234-1234-123456789012',
+      };
+      expect(() => ipfsApi.validateIPFSContent(ContentType.coverMetadataRef, invalidContent)).toThrow();
+    });
+
+    it('should reject a non-UUID string', () => {
+      const invalidContent: CoverMetadataRef = { version: '1.0', coverMetadata: 'not-a-uuid' };
+      expect(() => ipfsApi.validateIPFSContent(ContentType.coverMetadataRef, invalidContent)).toThrow();
     });
   });
 

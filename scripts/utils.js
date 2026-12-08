@@ -6,7 +6,7 @@ const ethers = require('ethers');
 /**
  * Retrieves the latest on-chain coverAssets IDs to their corresponding token symbols mapping.
  *
- * @param {ethers.providers.Provider} provider - The Ethereum provider to interact with the blockchain.
+ * @param {ethers.Provider} provider - The Ethereum provider to interact with the blockchain.
  * @returns {Promise<Object>} A promise that resolves to an object mapping cover asset IDs to their symbols.
  */
 const getCoverAssetsSymbols = async provider => {
@@ -84,9 +84,9 @@ const parseFilePath = filePath => {
  *
  * @param {Array<{ fromBlock: number, toBlock: number }>} items - Items to process.
  * @param {number} concurrency - Max number of concurrent tasks.
- * @param {function} fn - Async function (item) => Promise<ethers.Event[]>
+ * @param {function} fn - Async function (item) => Promise<Array<ethers.EventLog | ethers.Log>>
  * @param {number} [retries=2] - Number of retries per batch on failure.
- * @returns {Promise<ethers.Event[][]>} Results per batch.
+ * @returns {Promise<Array<Array<ethers.EventLog | ethers.Log>>>} Results per batch.
  */
 const runWithConcurrency = async (items, concurrency, fn, retries = 2) => {
   const results = [];
@@ -131,13 +131,13 @@ const runWithConcurrency = async (items, concurrency, fn, retries = 2) => {
  * Uses limited concurrency and smaller batches to reduce per-request load and retries on failure.
  *
  * @param {ethers.Contract} contract - The contract to query events from.
- * @param {ethers.EventFilter} eventFilter - The event filter to apply.
+ * @param {ethers.ContractEventName} eventFilter - The event filter to apply.
  * @param {number} startBlock - The starting block number.
- * @param {ethers.providers.Provider} provider - The Ethereum provider to interact with the blockchain.
+ * @param {ethers.Provider} provider - The Ethereum provider to interact with the blockchain.
  * @param {number} [batchSize=5000] - The number of blocks to query per batch (smaller = less timeout risk).
  * @param {number} [concurrency=5] - Max concurrent batch requests (avoids overwhelming the RPC).
  * @param {number} [retries=2] - Retries per batch with exponential backoff on failure.
- * @returns {Promise<ethers.Event[]>} A promise that resolves to an array of events.
+ * @returns {Promise<Array<ethers.EventLog | ethers.Log>>} A promise that resolves to an array of events.
  */
 const fetchEventsInBatches = async (
   contract,
